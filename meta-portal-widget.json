@@ -1,0 +1,15 @@
+{
+  "name": "Calendar Page",
+  "description": "A tear-off calendar page: big date, weekday, month, and ISO week / day-of-year.",
+  "entry": "index.html",
+  "dwellSec": 30,
+  "aspect": "16:9",
+  "category": "Ambient",
+  "author": "GodricTM",
+  "screenshots": ["screenshot.png"],
+  "config": [
+    { "key": "accent", "type": "text", "label": "Header color (hex)", "default": "#e23b3b" }
+  ],
+  "urlParams": { "accent": "{accent}" },
+  "permissions": []
+}

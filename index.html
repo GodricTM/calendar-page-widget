@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Calendar</title>
+<style>
+  :root { --head: #e23b3b; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Helvetica Neue", Arial, system-ui, sans-serif;
+    background: radial-gradient(130% 130% at 50% 20%, #20232a 0%, #0e0f13 70%);
+    height: 100vh; overflow: hidden; display: grid; place-items: center;
+  }
+  #page {
+    width: 58vh; max-width: 86vw; background: #faf7f2; border-radius: 3vh;
+    box-shadow: 0 3vh 8vh rgba(0,0,0,.55), inset 0 -0.4vh 0 rgba(0,0,0,.06);
+    overflow: hidden; position: relative;
+  }
+  #page::after { /* subtle page curl */
+    content: ""; position: absolute; bottom: 0; right: 0; width: 9vh; height: 9vh;
+    background: linear-gradient(135deg, transparent 50%, rgba(0,0,0,.10) 50%);
+    border-bottom-right-radius: 3vh;
+  }
+  #head {
+    background: var(--head); color: #fff; text-align: center;
+    padding: 2.4vh 0; font-size: 4.6vh; font-weight: 700; letter-spacing: .4vh;
+    text-transform: uppercase; position: relative;
+  }
+  /* binding holes */
+  #head::before, #head::after {
+    content: ""; position: absolute; top: -1.2vh; width: 2.2vh; height: 2.2vh;
+    background: #0e0f13; border-radius: 50%;
+  }
+  #head::before { left: 22%; } #head::after { right: 22%; }
+  #day  { text-align: center; color: #1c1c1c; font-size: 30vh; font-weight: 800; line-height: 1; padding: 2vh 0 0; }
+  #wday { text-align: center; color: var(--head); font-size: 5vh; font-weight: 700; text-transform: uppercase; letter-spacing: .3vh; }
+  #foot { display: flex; justify-content: space-between; color: #8a8a8a; font-size: 2.6vh;
+          padding: 2.4vh 5vh 3.4vh; }
+</style>
+</head>
+<body>
+  <div id="page">
+    <div id="head"></div>
+    <div id="day"></div>
+    <div id="wday"></div>
+    <div id="foot"><span id="woy"></span><span id="doy"></span></div>
+  </div>
+<script>
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("accent")) document.documentElement.style.setProperty("--head", qs.get("accent"));
+
+  function isoWeek(d) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day = (t.getUTCDay() + 6) % 7;
+    t.setUTCDate(t.getUTCDate() - day + 3);
+    const first = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+    return 1 + Math.round(((t - first) / 86400000 - 3 + ((first.getUTCDay() + 6) % 7)) / 7);
+  }
+  function dayOfYear(d) {
+    return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+  }
+
+  function render() {
+    const d = new Date();
+    document.getElementById("head").textContent = d.toLocaleDateString(undefined, { month: "long" });
+    document.getElementById("day").textContent = d.getDate();
+    document.getElementById("wday").textContent = d.toLocaleDateString(undefined, { weekday: "long" });
+    document.getElementById("woy").textContent = "Week " + isoWeek(d);
+    const doy = dayOfYear(d), total = ((d.getFullYear() % 4 === 0 && d.getFullYear() % 100 !== 0) || d.getFullYear() % 400 === 0) ? 366 : 365;
+    document.getElementById("doy").textContent = "Day " + doy + " / " + total;
+  }
+  render();
+  // re-render a little after midnight
+  setInterval(render, 60000);
+</script>
+</body>
+</html>
